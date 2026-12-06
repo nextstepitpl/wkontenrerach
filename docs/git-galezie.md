@@ -75,6 +75,41 @@ Prefiks mówi, co to za zadanie:
 - **`commit` to tylko Twój komputer.** Na GitHubie zmiany pojawiają się dopiero po `git push`.
 - **Zawsze sprawdzaj, gdzie stoisz.** `git branch` albo `git status` (pierwsza linia: `On branch …`) pokazują bieżącą gałąź.
 
+## Fast-forward: merge bez commita scalającego
+
+Jeśli `main` od utworzenia gałęzi nie dostał nowych commitów, git nie musi łączyć dwóch historii. Po prostu przesuwa wskaźnik `main` do przodu, na koniec gałęzi. Komunikat wygląda tak:
+
+```
+Updating 44a72dc..5e6a66d
+Fast-forward
+```
+
+```
+przed:   main                    po:                         main
+           ↓                                                   ↓
+   A---B---C                         A---B---C---D---E
+            \
+             D---E  ← gałąź
+```
+
+- Historia zostaje prostą linią, bez dodatkowego commita scalającego.
+- Gdy `main` w międzyczasie poszedł do przodu, fast-forward nie jest możliwy. Git tworzy wtedy **merge commit**, który łączy obie linie.
+- Wymuszenie merge commita nawet przy możliwym fast-forward: `git merge --no-ff nazwa`.
+
+## Sprzątanie po merge
+
+Zmergowana gałąź nie jest już potrzebna, bo jej commity są w `main`. Kasowanie gałęzi nie usuwa commitów.
+
+```
+git branch -d nazwa                       # kasuje gałąź lokalnie
+git push origin --delete nazwa            # kasuje gałąź na GitHubie
+git branch -a                             # sprawdź, co zostało
+```
+
+- `-d` (małe) jest bezpieczne: git odmówi, jeśli gałąź ma niezmergowane zmiany.
+- Nie da się skasować gałęzi, na której stoisz. Najpierw `git switch main`.
+- Po skasowaniu na GitHubie lokalne ślady zdalnych gałęzi czyści `git fetch --prune`.
+
 ## Konflikty przy merge
 
 Gdy dwie gałęzie zmieniły te same linie tego samego pliku, `git merge` zgłosi konflikt. Wtedy:
