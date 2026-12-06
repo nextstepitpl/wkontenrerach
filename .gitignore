@@ -43,3 +43,6 @@ tsconfig.tsbuildinfo
 
 # Turbo
 .turbo
+
+# Local MCP config (contains absolute paths)
+.mcp.json
