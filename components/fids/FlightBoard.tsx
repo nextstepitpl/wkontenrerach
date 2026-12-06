@@ -4,17 +4,47 @@ import { useEffect } from 'react';
 import { FlightRow } from './FlightRow';
 import { LiveClock } from './LiveClock';
 import { useShallow } from 'zustand/react/shallow';
-import { useFlightsStore, selectFilteredFlights } from '@/store/flightsStore';
-import type { Flight, FlightStatus, Terminal } from '@/types';
+import { useFlightsStore, selectVisibleFlights } from '@/store/flightsStore';
+import type { Flight, FlightStatus, SortKey, Terminal } from '@/types';
 import { ALL_AIRLINES, ALL_STATUSES, ALL_TERMINALS } from '@/types';
 
 interface FlightBoardProps {
   initialFlights: Flight[];
 }
 
+function SortHeader({
+  label,
+  sortKey,
+  className,
+}: {
+  label: string;
+  sortKey: SortKey;
+  className?: string;
+}) {
+  const sort = useFlightsStore((s) => s.sort);
+  const toggleSort = useFlightsStore((s) => s.toggleSort);
+  const active = sort.key === sortKey;
+  return (
+    <span
+      role="columnheader"
+      aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+      className={className}
+    >
+      <button
+        type="button"
+        onClick={() => toggleSort(sortKey)}
+        className={`uppercase tracking-widest hover:text-amber-400 transition-colors ${active ? 'text-amber-400' : ''}`}
+      >
+        {label}
+        {active ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
+      </button>
+    </span>
+  );
+}
+
 export function FlightBoard({ initialFlights }: FlightBoardProps) {
   const { filters, setFilter, setFlights } = useFlightsStore();
-  const flights = useFlightsStore(useShallow(selectFilteredFlights));
+  const flights = useFlightsStore(useShallow(selectVisibleFlights));
 
   useEffect(() => {
     setFlights(initialFlights);
@@ -88,10 +118,10 @@ export function FlightBoard({ initialFlights }: FlightBoardProps) {
         <span>Flight</span>
         <span>Airline</span>
         <span>Destination</span>
-        <span className="text-center">Time</span>
-        <span className="text-center">Term.</span>
+        <SortHeader label="Time" sortKey="departureTime" className="text-center" />
+        <SortHeader label="Term." sortKey="terminal" className="text-center" />
         <span className="text-center">Gate</span>
-        <span>Status</span>
+        <SortHeader label="Status" sortKey="status" />
       </div>
 
       {/* Flights */}

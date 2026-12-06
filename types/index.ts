@@ -35,3 +35,6 @@ export const ALL_AIRLINES: Airline[] = [
 ];
 
 export const ALL_TERMINALS: Terminal[] = ['T1', 'T2'];
+
+export type SortKey = 'departureTime' | 'status' | 'terminal';
+export type SortDir = 'asc' | 'desc';
